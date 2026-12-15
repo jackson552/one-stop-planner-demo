@@ -1157,6 +1157,7 @@
     const termShort = S.term ? window.OneStopTerms.short(S.term) : 'next term';
     let offered = 0, listed = 0, chips = 0;
     // How useful an option is right now, for ordering a long list: open seats, then full, then not offered or taken.
+    // The order holds whether the list is clamped or shown in full.
     const rank = (item) => {
       if (optionLabel(item)) return 0;
       const ranks = (item.any || item.all || [item.code]).map((c) => {
@@ -1168,7 +1169,7 @@
       return item.all ? Math.max(...ranks) : Math.min(...ranks);
     };
     const total = s.selectFrom.reduce((t, item) => t + (optionLabel(item) ? 1 : (item.any || item.all || [item.code]).length), 0);
-    const items = total > CLAMP && !S.optAll.has(key) ? s.selectFrom.map((item, k) => [item, rank(item), k]).sort((x, y) => x[1] - y[1] || x[2] - y[2]).map(([item]) => item) : s.selectFrom;
+    const items = total > CLAMP ?s.selectFrom.map((item, k) => [item, rank(item), k]).sort((x, y) => x[1] - y[1] || x[2] - y[2]).map(([item]) => item) : s.selectFrom;
     const opts = items.map((item) => {
       const label = optionLabel(item);
       if (label) {
